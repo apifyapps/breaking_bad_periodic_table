@@ -1,0 +1,16 @@
+{
+  "note": "Mock data for the APIfy breaking_bad_cast API (apify.heroku.com is gone): the show's main cast. The game only uses name.",
+  "cast": [
+    { "name": "Bryan Cranston", "character": "Walter White" },
+    { "name": "Aaron Paul", "character": "Jesse Pinkman" },
+    { "name": "Anna Gunn", "character": "Skyler White" },
+    { "name": "RJ Mitte", "character": "Walter White Jr." },
+    { "name": "Dean Norris", "character": "Hank Schrader" },
+    { "name": "Betsy Brandt", "character": "Marie Schrader" },
+    { "name": "Bob Odenkirk", "character": "Saul Goodman" },
+    { "name": "Jonathan Banks", "character": "Mike Ehrmantraut" },
+    { "name": "Giancarlo Esposito", "character": "Gus Fring" },
+    { "name": "Jesse Plemons", "character": "Todd Alquist" },
+    { "name": "Laura Fraser", "character": "Lydia Rodarte-Quayle" }
+  ]
+}

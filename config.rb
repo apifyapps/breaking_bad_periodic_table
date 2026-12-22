@@ -6,17 +6,22 @@ class BreakingBad < Sinatra::Base
   end
 
   set :root, File.dirname(__FILE__)
+  set :stylesheets, File.join(root, 'public', 'stylesheets', 'sass')
 
-  use Sass::Plugin::Rack
+  # Where the page loads the cast and the periodic table from. Both default to
+  # the original APIfy APIs on apify.heroku.com, which no longer resolves.
+  # APIFY_MOCK=1 (or /?source=mock) uses the mock APIs in mock_api.rb instead,
+  # and CAST_API_URL / PERIODIC_TABLE_API_URL point the page anywhere else.
+  APIFY_SOURCES = {
+    cast: 'http://apify.heroku.com/api/breaking_bad_cast.json',
+    periodic_table: 'http://apify.heroku.com/api/periodic_table.json'
+  }.freeze
+  MOCK_SOURCES = {
+    cast: '/mock/api/breaking_bad_cast.json',
+    periodic_table: '/mock/api/periodic_table.json'
+  }.freeze
 
-  configure :production do
-    use Rack::Static,
-        urls: ['/stylesheets'],
-        root: File.expand_path('../tmp', __FILE__)
-
-    Sass::Plugin.options.merge!({
-      template_location: 'public/stylesheets/sass',
-      css_location: 'tmp/stylesheets'
-      })
-  end
+  set :mock_sources, ENV['APIFY_MOCK'] == '1'
+  set :cast_api_url, ENV.fetch('CAST_API_URL', APIFY_SOURCES[:cast])
+  set :periodic_table_api_url, ENV.fetch('PERIODIC_TABLE_API_URL', APIFY_SOURCES[:periodic_table])
 end

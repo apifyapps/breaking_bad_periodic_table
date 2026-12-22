@@ -1,37 +1,49 @@
 .content
   .row
-    .span8.title
-      %img{src: '/img/breaking-bad-logo.png'}
-      %br
+    .col-12.title
+      %img.logo{src: '/img/breaking-bad-logo.png', alt: 'Breaking Bad'}
       .trivia
         Chemistry Trivia Game
-  .row
-    &nbsp;
-  .row
-    .score.span4
+  - if @sources[:mock]
+    .row
+      .col-12
+        .alert.alert-warning.mock-notice
+          Playing with mock data: the original APIfy sources are offline.
+  .row.align-items-center.my-3
+    .col-sm-6.score
       Score:
       %span.points
         0
       Points
-    .span1
-      <a href="https://twitter.com/share" class="twitter-share-button" data-url="http://breakingbadtrivia.heroku.com/" data-text="Play Breaking Bad Chemistry Trivia Game.">Tweet</a>
-    .span1
-      <div class="fb-like" data-href="http://breakingbadtrivia.heroku.com/" data-send="false" data-layout="button_count" data-width="450" data-show-faces="false"></div>
+    .col-sm-6.text-sm-end
+      %a#share-game.btn.btn-sm.btn-outline-light{href: 'https://twitter.com/intent/tweet?text=Play%20Breaking%20Bad%20Chemistry%20Trivia%20Game.', target: '_blank', rel: 'noopener'}
+        Share on X
   .row
-    .span8
-      %h2.cast
-  .row
-    .span1.guess
-      Guess
-    .span7
-      %input{id: 'chemical-element', placeholder: 'Guess Chemical Element'}
+    .col-12
+      %h2.cast{'aria-live' => 'polite'}
+  .row.error-row
+    .col-12
+      .alert.alert-danger#load-error{hidden: true}
+        %span.message
+        %a#play-mock{href: '/?source=mock'}
+          Play with mock data
+  %form#guess-form.row.g-2.align-items-center{autocomplete: 'off'}
+    .col-auto
+      %label.guess{for: 'chemical-element'}
+        Guess
+    .col
+      %input.form-control#chemical-element{list: 'chemical-elements', placeholder: 'Guess Chemical Element', disabled: true}
+      %datalist#chemical-elements
+    .col-auto
+      %button.btn.btn-success#guess-button{type: 'submit', disabled: true}
+        Guess
   .row.result-row
-    .span8
-      .result.correct{style: 'display: none'}
-        %img{src: "/img/correct.png"}
+    .col-12
+      .result.correct{hidden: true}
+        %img{src: '/img/correct.png', alt: ''}
         You got it
-      .result.incorrect{style: 'display: none'}
-        %img{src: "/img/incorrect.png"}
+      .result.incorrect{hidden: true}
+        %img{src: '/img/incorrect.png', alt: ''}
         Wrong. Try Again OR
         %a{href: '#', id: 'pass-game'}
           Pass
