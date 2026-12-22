@@ -32,7 +32,6 @@ class BreakingBadTest < Minitest::Test
                     '<meta content="http://apify.heroku.com/api/breaking_bad_cast.json" name="cast-api-url">'
     assert_includes last_response.body,
                     '<meta content="http://apify.heroku.com/api/periodic_table.json" name="periodic-table-api-url">'
-    refute_includes last_response.body, 'mock-notice'
   end
 
   def test_source_mock_switches_the_page_to_the_mock_apis
@@ -40,7 +39,6 @@ class BreakingBadTest < Minitest::Test
 
     assert_includes last_response.body, '<meta content="/mock/api/breaking_bad_cast.json" name="cast-api-url">'
     assert_includes last_response.body, '<meta content="/mock/api/periodic_table.json" name="periodic-table-api-url">'
-    assert_includes last_response.body, 'mock-notice'
   end
 
   def test_styles_are_compiled_from_scss

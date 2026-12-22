@@ -3,7 +3,7 @@
 //
 //   npm run check-sources                          # the APIfy APIs
 //   npm run check-sources -- http://localhost:9292 # the mock APIs of a running app
-import { parseCast, parseElements } from '../src/game.ts';
+import { type CastMember, type ChemicalElement, filterElements, parseList } from '../src/game.ts';
 
 const APIFY = {
   cast: 'http://apify.heroku.com/api/breaking_bad_cast.json',
@@ -35,8 +35,8 @@ async function fetchJsonp(url: string): Promise<unknown> {
 }
 
 const checks: Array<[label: string, url: string, describe: (payload: unknown) => string]> = [
-  ['cast', sources.cast, (payload) => `${parseCast(payload).length} cast members`],
-  ['periodic table', sources.periodicTable, (payload) => `${parseElements(payload).length} elements`],
+  ['cast', sources.cast, (payload) => `${parseList<CastMember>(String(payload)).length} cast members`],
+  ['periodic table', sources.periodicTable, (payload) => `${filterElements(parseList<ChemicalElement>(String(payload))).length} elements`],
 ];
 
 for (const [label, url, describe] of checks) {

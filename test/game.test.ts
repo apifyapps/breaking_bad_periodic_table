@@ -2,97 +2,84 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { test } from 'node:test';
 import {
-  findElement,
+  FIRST_CAST,
+  filterElements,
+  getRandomNumber,
   isCorrectGuess,
   matchingElements,
   nameLetters,
-  nextRound,
-  parseCast,
-  parseElements,
+  nextGuess,
   parseList,
-  symbolIndex,
+  selectedElement,
+  type CastMember,
+  type ChemicalElement,
 } from '../src/game.ts';
 
-const elements = [
+const elements: ChemicalElement[] = [
   { name: 'Hydrogen', symbol: 'H' },
   { name: 'Nitrogen', symbol: 'N' },
   { name: 'Bromine', symbol: 'Br' },
   { name: 'Barium', symbol: 'Ba' },
 ];
 
-test('parseList accepts the JSON string APIfy sent and a parsed list', () => {
+const lettersOf = (cast: string, symbol: string) =>
+  nameLetters({ name: cast }, elements.find((e) => e.symbol === symbol) ?? { name: symbol, symbol });
+
+test('parseList reads the JSON string APIfy sent inside the callback', () => {
   assert.deepEqual(parseList('[{"name":"Aaron Paul"}]'), [{ name: 'Aaron Paul' }]);
-  assert.deepEqual(parseList([1, 2]), [1, 2]);
-  assert.throws(() => parseList('{"name":"x"}'), /expected a list/);
 });
 
-test('parseElements drops header and spacer rows of the scraped table', () => {
-  const rows = [
-    { name: 'Name', symbol: '' },
-    { name: 'Bromine', symbol: 'Br' },
-    { name: 'Lanthanides', symbol: '*' },
-    { symbol: 'H' },
-    'junk',
-  ];
-  assert.deepEqual(parseElements(rows), [{ name: 'Bromine', symbol: 'Br' }]);
+test('filterElements drops rows whose symbol has no word character, like app.js', () => {
+  const rows = [{ name: 'Name', symbol: '' }, { name: 'Bromine', symbol: 'Br' }, { name: 'Lanthanides', symbol: '*' }];
+  assert.deepEqual(filterElements(rows), [{ name: 'Bromine', symbol: 'Br' }]);
 });
 
-test('parseCast keeps only rows with a name', () => {
-  assert.deepEqual(parseCast([{ name: ' Bryan Cranston ' }, { name: '' }, {}]), [{ name: 'Bryan Cranston' }]);
+test('getRandomNumber floors random() times the range', () => {
+  assert.equal(getRandomNumber(4, () => 0.99), 3);
+  assert.equal(getRandomNumber(4, () => 0), 0);
 });
 
-test('symbols are found in names regardless of case', () => {
-  assert.equal(symbolIndex('Bryan Cranston', 'Br'), 0);
-  assert.equal(symbolIndex('Aaron Paul', 'N'), 4);
-  assert.deepEqual(matchingElements('Bryan', elements).map((e) => e.symbol), ['N', 'Br']);
+test('matchingElements finds symbols anywhere in the name, ignoring case', () => {
+  assert.deepEqual(matchingElements({ name: 'Bryan' }, elements).map((e) => e.symbol), ['N', 'Br']);
 });
 
-test('nextRound uses the selected cast member and skips names without symbols', () => {
-  const cast = [{ name: 'Xxx' }, { name: 'Bryan Cranston' }];
-  const round = nextRound(cast, elements, () => 0.99, 'Bryan Cranston');
-  assert.ok(round);
-  assert.equal(round.cast.name, 'Bryan Cranston');
-  assert.equal(round.element.symbol, 'Br');
-  assert.equal(round.index, 0);
-  // A random pick never lands on a name without a symbol.
-  assert.equal(nextRound(cast, elements, () => 0)?.cast.name, 'Bryan Cranston');
-  assert.equal(nextRound([{ name: 'Xxx' }], elements), null);
+test('nextGuess uses the selected cast member, else a random one', () => {
+  const cast: CastMember[] = [{ name: 'Bryan Cranston' }, { name: 'Hank' }];
+  const first = nextGuess(cast, elements, FIRST_CAST, () => 0);
+  assert.equal(first.cast, FIRST_CAST);
+  assert.equal(first.element?.symbol, 'N');
+  const random = nextGuess(cast, elements, undefined, () => 0.99);
+  assert.equal(random.cast.name, 'Hank');
+  assert.equal(random.element?.symbol, 'N');
+  // As in app.js, a name without any symbol gives no element.
+  assert.equal(nextGuess([{ name: 'Xxx' }], elements).element, undefined);
 });
 
-test('nameLetters marks the symbol and capitalises its first letter', () => {
-  const letters = nameLetters({ cast: { name: 'Aaron Paul' }, element: { name: 'Nitrogen', symbol: 'N' }, index: 4 });
-  assert.equal(letters.map((l) => l.letter).join(''), 'AaroN Paul');
-  assert.deepEqual(letters.filter((l) => l.element).map((l) => l.letter), ['N']);
+test('nameLetters upper-cases the first letter of the symbol and marks both letters', () => {
+  const aaron = lettersOf('Aaron Paul', 'N');
+  assert.equal(aaron.map((l) => l.letter).join(''), 'AaroN Paul');
+  assert.deepEqual(aaron.filter((l) => l.element).map((l) => l.letter), ['N']);
 
-  const two = nameLetters({ cast: { name: 'Bob Odenkirk' }, element: { name: 'Boron', symbol: 'B' }, index: 0 });
-  assert.equal(two.filter((l) => l.element).length, 1);
-  const name = 'Bob Odenkirk';
-  const iodine = nameLetters({ cast: { name }, element: { name: 'Iodine', symbol: 'I' }, index: symbolIndex(name, 'I') });
-  assert.equal(iodine.map((l) => l.letter).join(''), 'Bob OdenkIrk');
+  const banks = lettersOf('Jonathan Banks', 'Ba');
+  assert.equal(banks.map((l) => l.letter).join(''), 'Jonathan Banks');
+  assert.deepEqual(banks.filter((l) => l.element).map((l) => l.letter), ['B', 'a']);
 
-  const banks = 'Jonathan Banks';
-  const barium = nameLetters({ cast: { name: banks }, element: { name: 'Barium', symbol: 'Ba' }, index: symbolIndex(banks, 'Ba') });
-  assert.equal(barium.map((l) => l.letter).join(''), 'Jonathan Banks');
-  assert.deepEqual(barium.filter((l) => l.element).map((l) => l.letter), ['B', 'a']);
+  // The first match is highlighted, as indexOf did.
+  assert.equal(lettersOf('Hank Hill', 'H').filter((l) => l.element).length, 1);
 });
 
-test('guesses match the element by name or symbol, ignoring case', () => {
-  const round = { cast: { name: 'Bryan' }, element: { name: 'Bromine', symbol: 'Br' }, index: 0 };
-  assert.equal(findElement(' bromine ', elements)?.symbol, 'Br');
-  assert.equal(findElement('ba', elements)?.name, 'Barium');
-  assert.equal(findElement('', elements), undefined);
-  assert.ok(isCorrectGuess('Bromine', round, elements));
-  assert.ok(isCorrectGuess('BR', round, elements));
-  assert.ok(!isCorrectGuess('Barium', round, elements));
-  assert.ok(!isCorrectGuess('Gold', round, elements));
+test('a guess is an exact element name from the list, compared by symbol', () => {
+  assert.equal(selectedElement('Bromine', elements)?.symbol, 'Br');
+  assert.equal(selectedElement('bromine', elements), undefined);
+  assert.ok(isCorrectGuess(elements[2], { name: 'Bromine', symbol: 'Br' }));
+  assert.ok(!isCorrectGuess(elements[3], { name: 'Bromine', symbol: 'Br' }));
 });
 
-test('the mock data gives every cast member a playable round', () => {
-  const cast = parseCast(JSON.parse(readFileSync('data/mock_breaking_bad_cast.json', 'utf8')).cast);
-  const table = parseElements(JSON.parse(readFileSync('data/mock_periodic_table.json', 'utf8')).elements);
+test('the mock data gives every cast member a symbol to guess', () => {
+  const cast = JSON.parse(readFileSync('data/mock_breaking_bad_cast.json', 'utf8')).cast as CastMember[];
+  const table = filterElements(JSON.parse(readFileSync('data/mock_periodic_table.json', 'utf8')).elements);
   assert.equal(table.length, 118);
-  assert.ok(cast.some((member) => member.name === 'Aaron Paul'));
   for (const member of cast) {
-    assert.ok(matchingElements(member.name, table).length > 0, `${member.name} has no symbol`);
+    assert.ok(matchingElements(member, table).length > 0, `${member.name} has no symbol`);
   }
 });

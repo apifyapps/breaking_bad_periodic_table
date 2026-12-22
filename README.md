@@ -13,8 +13,8 @@ The page loads two lists in the browser, as JSONP:
 - the periodic table, from `http://apify.heroku.com/api/periodic_table.json`
 
 `apify.heroku.com` no longer resolves (Heroku's free dynos ended in 2022), so
-the live sources are broken. When they don't answer within 10 seconds, the page
-says so and links to the mock data. To play with the mock data:
+the live sources are broken and the page stays empty. To play with the mock
+data:
 
 - open `/?source=mock`, or
 - start the app with `APIFY_MOCK=1`
@@ -60,5 +60,5 @@ npm run typecheck       # strict type check of the app, tests and scripts
 - `mock_api.rb`, `data/`: mock versions of the two APIfy APIs
 - `views/`: Haml templates
 - `public/stylesheets/sass/`: SCSS, compiled on request with Dart Sass (`sass-embedded`)
-- `src/`: TypeScript for the page (`game.ts` holds the logic, `app.ts` wires it to the page)
+- `src/`: TypeScript port of the old `app.js` (`game.ts` holds the logic, `app.ts` wires it to the page)
 - `scripts/`: vendor copy and source check
